@@ -63,15 +63,13 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
+    devices:
+      - /dev/dxg:/dev/dxg
     volumes:
       - huggingface_data:/root/.cache/huggingface
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [ gpu ]
+      - /usr/lib/wsl:/usr/lib/wsl:ro
     # Llama 3.1 8B Instruct AWQ INT4 cuantizado, cabe en 8GB de VRAM
     # gpu-memory-utilization a 0.85 para evitar OOM, y max-model-len ajustado
     command: >-

@@ -1,17 +1,13 @@
 import { NextResponse } from 'next/server';
 import { driver } from '@/lib/neo4j';
 
-
-// Puedes configurar aquí de qué proveedor usar Llama. 
-// Por defecto, usa Groq para rapidez si tienes GROQ_API_KEY. 
-// Si prefieres usar vLLM localmente, cambia USE_VLLM a true.
 const USE_VLLM = process.env.USE_VLLM === 'true' || false;
 const VLLM_URL = process.env.VLLM_URL || 'http://localhost:8000/v1/chat/completions';
 const USE_OLLAMA = process.env.USE_OLLAMA === 'true' || false;
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434/api/chat';
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
-// Esquema EXACTO de la base de datos Neo4j (nombres reales de propiedades)
+// Esquema de la base de datos Neo4j
 const DB_SCHEMA = `
 Nodos principales (Neo4j Grafos):
 - PersonalMilitar: id, matricula, curp, rfc, nombre, apellido_paterno, apellido_materno, sexo, situacion, estado_civil, fecha_nacimiento, fecha_ingreso, especialidad.
