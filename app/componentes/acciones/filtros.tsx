@@ -118,11 +118,9 @@ function reductor(state: Estado, action: Accion): Estado {
     case 'REINICIAR':
       if (typeof window !== 'undefined') {
         localStorage.removeItem('sismov_filtros');
-        localStorage.removeItem('sismov_resultados');
       }
       return estadoInicial;
     case 'RESULTADOS':
-      if (typeof window !== 'undefined') localStorage.setItem('sismov_resultados', JSON.stringify(action.valor));
       return { ...state, resultados: action.valor };
     default:
       return state;
@@ -144,7 +142,6 @@ export function ProveedorFiltrosBusqueda({ children }: { children: React.ReactNo
   const estadoInicialConStorage: Estado = React.useMemo(() => {
     if (typeof window !== 'undefined') {
       const guardadoFiltros = localStorage.getItem('sismov_filtros');
-      const guardadoResultados = localStorage.getItem('sismov_resultados');
 
       let filtros = estadoInicial.filtros;
       let resultados = estadoInicial.resultados;
@@ -165,15 +162,8 @@ export function ProveedorFiltrosBusqueda({ children }: { children: React.ReactNo
           console.error("Error leyendo filtros del storage");
         }
       }
-
-      if (guardadoResultados) {
-        try {
-          resultados = JSON.parse(guardadoResultados);
-        } catch (e) {
-          console.error("Error leyendo resultados del storage");
-        }
-      }
-
+      // Ya no cargamos los resultados desde localStorage para evitar exceder límites de memoria.
+      // La búsqueda inicial se hidratará mediante un effect.
       return { filtros, resultados };
     }
     return estadoInicial;

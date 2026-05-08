@@ -1,6 +1,6 @@
 'use client'
-import { MapPin, Calendar, Briefcase, Clock, X } from "lucide-react"
-import React, { useEffect, useState } from "react"
+import { MapPin, Calendar, Briefcase, Clock, X, Camera, Trash } from "lucide-react"
+import React, { useEffect, useState, useRef } from "react"
 import { createPortal } from "react-dom"
 import { useAppState } from "./acciones/estados"
 import { ExportarCaratula } from "./acciones/exportar";
@@ -13,7 +13,44 @@ const Resultado = () => {
   const [fotoError, setFotoError] = useState(false);
   const [extIndex, setExtIndex] = useState(0);
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const EXTENSIONES = ['.jpg', '.JPG', '.jpeg', '.JPEG', '.png', '.PNG', '.webp'];
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch(`/api/personal/id/${state.idPersonalSeleccionado}/foto`, {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.foto_url) {
+        setPersonal({ ...personal, foto_url: data.foto_url });
+        setExtIndex(0);
+        setFotoError(false);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDeletePhoto = async () => {
+    if (!confirm('¿Está seguro de eliminar esta foto?')) return;
+    try {
+      await fetch(`/api/personal/id/${state.idPersonalSeleccionado}/foto`, {
+        method: 'DELETE',
+      });
+      setPersonal({ ...personal, foto_url: null });
+      setFotoError(true);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const formatDate = (date: any) => date ? new Date(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : '-';
 
@@ -66,9 +103,20 @@ const Resultado = () => {
       <div className="p-2">
         <div className="flex flex-col md:flex-row gap-4 items-start mb-1">
           <div className="grid">
-            <div className="relative w-24 h-32 rounded-lg border-4 border-white shadow-md overflow-hidden bg-gray-200 flex items-center justify-center">
+            <div className="relative w-24 h-32 rounded-lg border-4 border-white shadow-md overflow-hidden bg-gray-200 flex items-center justify-center group">
               {fotoError ? (
-                <div className="text-gray-500 text-[10px] font-bold">SIN FOTO</div>
+                state.usuario?.role === 'ADMINISTRADOR' ? (
+                  <button 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-blue-500 hover:bg-gray-100 transition-colors cursor-pointer z-10"
+                    title="Agregar Foto"
+                  >
+                    <Camera className="w-6 h-6 mb-1" />
+                    <span className="text-[10px] font-bold text-center leading-tight">AGREGAR<br/>FOTO</span>
+                  </button>
+                ) : (
+                  <div className="text-gray-500 text-[10px] font-bold">SIN FOTO</div>
+                )
               ) : (
                 <img
                   src={personal.foto_url || (personal.matricula ? `/fotos/${personal.matricula.replace(/-/g, '')}${EXTENSIONES[extIndex]}` : '')}
@@ -82,6 +130,26 @@ const Resultado = () => {
                       setFotoError(true);
                     }
                   }}
+                />
+              )}
+
+              {state.usuario?.role === 'ADMINISTRADOR' && !fotoError && (
+                <div className="absolute inset-x-0 bottom-0 bg-black/60 flex justify-center gap-3 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <button title="Cambiar Foto" onClick={() => fileInputRef.current?.click()} className="text-white hover:text-blue-400">
+                    <Camera className="w-4 h-4" />
+                  </button>
+                  <button title="Eliminar Foto" onClick={handleDeletePhoto} className="text-white hover:text-red-400">
+                    <Trash className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              {state.usuario?.role === 'ADMINISTRADOR' && (
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept="image/*"
+                  onChange={handleFileUpload}
                 />
               )}
             </div>

@@ -206,7 +206,7 @@ const Familiares = () => {
                     </div>
                     <div className="items-center w-32 h-40 rounded-lg border-4 border-white shadow-md bg-gray-100 flex items-center justify-center overflow-hidden">
                       <img
-                        src={`/fotos/${f.matricula?.replace(/-/g, '')}.jpg`}
+                        src={f.foto_url || (f.matricula ? `/fotos/${f.matricula.replace(/-/g, '')}.jpg` : '')}
                         alt="Foto"
                         className="w-full h-full object-cover"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
